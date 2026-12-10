@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Охотничьи рекорды</title>
-<meta name="claude:search" content="Таблица охотничьих трофеев двух игроков, которая сама обновляется из базы данных в theHunter: Call of the Wild. Полный список животных с заповедниками, лучшим трофеем каждого игрока по счёту, массой, полом, медалью и дистанциями. Тёмная таблица в стиле охотничьего журнала с легендой иконок, поиском и фильтрами.">
+<meta name="claude:search" content="Таблица охотничьих трофеев двух игроков, которая сама обновляется из базы данных в theHunter: Call of the Wild. Полный список животных с заповедниками, лучшим трофеем каждого игрока по счёту, массой, медалью и дистанциями. Тёмная таблица в стиле охотничьего журнала с легендой иконок, поиском и фильтрами.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Manrope:wght@400;600;700&display=swap">
 <style>
@@ -60,6 +60,14 @@ button,input,select{font:inherit;color:inherit}
       <circle cx="12" cy="15" r="7" fill="currentColor"/>
       <path d="M9 13.4l1.3-1.7h3.4l1.3 1.7-3 4z" fill="#fff" fill-opacity=".85"/>
     </symbol>
+    <symbol id="i-dmd" viewBox="0 0 24 24">
+      <path d="M6 4h12l4 5-10 12L2 9z" fill="currentColor"/>
+      <path d="M2 9h20M9 4l3 5 3-5M9 9l3 12 3-12" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-gocrown" viewBox="0 0 24 24">
+      <path d="M3 18L2 7l5.5 4L12 4l4.5 7L22 7l-1 11z" fill="currentColor"/>
+      <path d="M3.5 20.5h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
     <symbol id="i-crown" viewBox="0 0 24 24">
       <path d="M7 2h4l2 6H9zM13 2h4l-2 6h-4z" fill="currentColor" opacity=".55"/>
       <circle cx="12" cy="15" r="7" fill="currentColor"/>
@@ -83,9 +91,7 @@ button,input,select{font:inherit;color:inherit}
     <span><svg class="ic c-gold"><use href="#i-medal"/></svg>Золото</span>
     <span><svg class="ic c-dia"><use href="#i-gem"/></svg>Бриллиант</span>
     <span><svg class="ic c-great"><use href="#i-crown"/></svg>Великое</span>
-    <span><svg class="ic c-mute"><use href="#i-male"/></svg>Самец</span>
-    <span><svg class="ic c-mute"><use href="#i-female"/></svg>Самка</span>
-    <span><svg class="ic c-mute"><use href="#i-score"/></svg>Счёт</span>
+            <span><svg class="ic c-mute"><use href="#i-score"/></svg>Счёт</span>
     <span><svg class="ic c-mute"><use href="#i-mass"/></svg>Масса</span>
     <span><svg class="ic c-mute"><use href="#i-shot"/></svg>Дистанция выстрела</span>
     <span><svg class="ic c-mute"><use href="#i-track"/></svg>Дистанция выслеживания</span>
@@ -96,7 +102,7 @@ button,input,select{font:inherit;color:inherit}
 <style>
 .bar{max-width:1240px;margin:auto;padding:14px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .bar input,.bar select{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px}
-.bar input{flex:1 1 220px}.bar select{flex:0 1 230px}
+.bar input{flex:1 1 220px}.bar select{flex:0 1 230px}.bar #sort{flex:0 1 170px}
 .btn{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;font-weight:600;font-size:14px}
 .btn[aria-pressed=true]{border-color:var(--brass);color:var(--brass)}
 .stats{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 10px;display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--mute);font-size:14px}
@@ -106,6 +112,7 @@ button,input,select{font:inherit;color:inherit}
 <div class="bar" role="search">
   <input id="q" type="search" placeholder="Поиск зверя…" aria-label="Поиск зверя">
   <select id="res" aria-label="Заповедник"><option value="">Все заповедники</option></select>
+  <select id="sort" aria-label="Сортировка"><option value="name">По названию</option><option value="class">По классу</option></select>
   <button class="btn" id="fA" aria-pressed="false">Нет золота у А</button>
   <button class="btn" id="fD" aria-pressed="false">Нет золота у Д</button>
 </div>
@@ -114,18 +121,27 @@ button,input,select{font:inherit;color:inherit}
 <style>
 .wrap{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 48px}
 .grid{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 80px minmax(0,1.3fr) minmax(0,1.3fr);border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.35fr) 112px minmax(0,1.35fr) minmax(0,1.35fr);border-top:1px solid var(--line)}
 .row>div{padding:12px 14px}
 .row.head{border-top:0;font-size:13px;color:var(--mute);font-weight:600;background:color-mix(in srgb,var(--panel) 80%,var(--line))}
-.name{font-weight:700}
+.name{font-weight:700;position:relative;padding-right:66px!important;hyphens:auto;overflow-wrap:anywhere}
+.cls{position:absolute;top:10px;right:10px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--mute);white-space:nowrap;line-height:1.4}
 .res{font-size:13px;color:var(--mute)}
 .thr{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
-.p{font-size:14px;font-variant-numeric:tabular-nums}
-.p.st-gold{background:color-mix(in srgb,var(--gold) 16%,transparent)}
-.p.st-dia{background:color-mix(in srgb,var(--dia) 16%,transparent)}
-.p.st-great{background:color-mix(in srgb,var(--great) 16%,transparent)}
-.p.lead{box-shadow:inset 0 0 0 2px var(--brass)}
-.rec{font-size:12px;font-weight:700;color:var(--brass);margin-left:auto}
+.p{font-size:14px;font-variant-numeric:tabular-nums;position:relative;margin:8px 10px 8px 0;border-radius:10px;border:1.5px solid transparent}
+.p.st-gold{background:color-mix(in srgb,var(--gold) 12%,transparent);border-color:color-mix(in srgb,var(--gold) 75%,transparent)}
+.p.st-dia{background:color-mix(in srgb,var(--dia) 12%,transparent);border-color:color-mix(in srgb,var(--dia) 80%,transparent)}
+.p.st-great{background:color-mix(in srgb,var(--great) 12%,transparent);border-color:color-mix(in srgb,var(--great) 75%,transparent)}
+.p .gem{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:20px;height:20px}
+.p .gem.dia{color:var(--dia)}.p .gem.great{color:var(--great)}
+.p .head1{display:flex;justify-content:center;align-items:center;gap:8px;margin:6px 0 8px}
+.p .head1 .med{width:30px;height:30px}
+.p .head1 .sc{font-size:21px;font-weight:700;gap:6px}
+.p .head1 .sc .ic{width:21px;height:21px;color:var(--mute)}
+.p .facts{display:flex;flex-wrap:nowrap;justify-content:center;gap:4px 9px;font-size:13px}
+.p .facts .v{gap:3px}
+@media(max-width:1100px){.p .facts{flex-wrap:wrap}}.p .facts .v .ic{width:14px;height:14px}
+.rec{position:absolute;top:8px;right:10px;font-size:12px;font-weight:700;color:var(--brass)}
 .thr .v{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}.thr .ic{width:18px;height:18px}
 .ot{display:none}
 .p .l{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
@@ -133,7 +149,11 @@ button,input,select{font:inherit;color:inherit}
 .p .v{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
 .p .v .ic{color:var(--mute);width:16px;height:16px}
 .p .med{width:22px;height:22px}
-.p .need{font-size:12px;color:var(--mute)}
+.p .sc{font-size:17px;font-weight:700}
+.p .v .ic.male{color:#4aa8ff}.p .v .ic.female{color:#ff6fae}
+.c-male{color:#4aa8ff}.c-female{color:#ff6fae}
+.p .need,.p .shot{display:block;text-align:center}
+.need{font-size:12px;color:var(--mute)}
 .empty{color:var(--mute)}
 .shot{display:inline-block;margin-top:4px;font-size:12px;color:var(--brass)}
 .lbl{display:none}
@@ -147,7 +167,9 @@ button,input,select{font:inherit;color:inherit}
   .thr{grid-column:1/-1;text-align:left}
   .ot{display:inline}
   .lbl{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:2px}
-  .p{border-radius:8px;padding:8px!important}
+  .p{padding:8px!important;margin:6px 4px}
+  .rec{top:8px}
+  .p .facts{flex-wrap:wrap}
 }
 </style>
 <main class="wrap">
@@ -183,8 +205,8 @@ const BY_RES = {
   askiy:["Канадская казарка","Дымчатый тетерев","Кряква","Шилохвость","Ожереловый фазан","Белый гусь","Каролинская утка","Канадский бобр","Вилорог","Снежная коза","Белохвостый олень","Толсторог","Чернохвостый олень","Серый волк","Лесной карибу","Черный медведь","Манитобский вапити","Лось","Лесной бизон"],
   scot:["Тетерев-косач","Шотландская куропатка","Свиязь","Вальдшнеп","Заяц-беляк","Ожереловый фазан","Глухарь","Американская норка","Лесная куница","Барсук","Рыжая лисица","Дикая коза","Косуля","Лань","Пятнистый олень","Кабан","Благородный олень"],
   peru:["Горная носуха","Большой гризон","Коричневый чирок","Оцелот","Ошейниковый пекари","Тарука","Викунья","Белохвостый олень","Капибара","Пума","Тапир","Очковый медведь","Ягуар","Черный кайман"],
-  // Техас: известны только 4 вида из 16
-  texas:["Кабан","Анколе-ватусси","Сабельный орикс","Олень Давида"]
+  texas:["Саблерогий орикс","Олень Пэра Давида","Ватуси","Вапити Скалистых гор","Дикая свинья","Степной бизон","Индийский замбар",
+         "Барасингха","Нильгау","Европейская гарна","Вилорог","Аксис","Белохвостый олень","Лань","Пустынный толсторог","Индейка Рио-Гранде"]
 };
 // С какого счёта начинается бриллиант — заполним из справочника
 const DIA_FROM = {
@@ -209,7 +231,39 @@ const DIA_FROM = {
   "Дымчатый тетерев":151,"Шилохвость":1040,"Белый гусь":3.85,"Каролинская утка":670,"Канадский бобр":30.4,"Лесной карибу":430.23,
   "Манитобский вапити":457.56,"Лесной бизон":158,"Шотландская куропатка":72.75,"Вальдшнеп":41.3,"Американская норка":151,
   "Лесная куница":208,"Барсук":16,"Большой гризон":356,"Оцелот":27.68,"Викунья":214,"Тапир":144,"Очковый медведь":26.45,
-  "Ягуар":43.75,"Черный кайман":468
+  "Ягуар":43.75,"Черный кайман":468,"Горная носуха":1.45,"Тарука":101.66,"Капибара":66.5,"Пустынный толсторог":196.93
+};
+
+// Класс животного (из справочника CoTW Guide)
+const CLASS = {
+  "Австралийский перепел":1,"Азиатский буйвол":9,"Аксис":3,"Американская норка":1,"Американский аллигатор":7,"Антилоповый заяц":1,
+  "Африканский буйвол":9,"Бантенг":9,"Барасингха":6,"Барсук":2,"Белая куропатка":1,"Белоглазый нырок":1,"Белохвостый заяц":1,
+  "Белохвостый олень":4,"Белый гусь":1,"Бенгальский тигр":9,"Бесейтский горный козел":4,"Благородный олень":6,"Бородавочник":4,
+  "Бурый медведь":7,"Вальдшнеп":1,"Вапити Скалистых гор":7,"Викунья":3,"Вилорог":3,"Виргинская куропатка":1,"Восточная дикая индейка":1,
+  "Европейская гарна":3,"Гигантский кенгуру":4,"Тар":4,"Глухарь":1,"Гоголь":1,"Голубой баран":4,"Голубой гну":6,"Дымчатый тетерев":1,
+  "Горная носуха":1,"Северный олень":6,"Гребнистый крокодил":8,"Гредосский горный козел":4,"Гривистый замбар":5,"Большой гризон":1,
+  "Дикая коза":3,"Дикая свинья":5,"Европейский заяц":1,"Европейский зубр":9,"Европейский кролик":1,"Енот-полоскун":2,
+  "Енотовидная собака":2,"Заяц-беляк":1,"Зеленокрылый чирок":1,"Индейка Мерриама":1,"Индейка Рио-Гранде":1,"Индийский замбар":7,
+  "Кабан":5,"Каменушка":1,"Канадская казарка":1,"Канадский бобр":2,"Капибара":4,"Карибу":6,"Каролинская утка":1,"Койот":2,
+  "Колумбийский олень":4,"Коричневый чирок":1,"Косуля":3,"Кряква":1,"Курчавый заяц":1,"Кустарниковый заяц":1,"Лань":4,"Лев":9,
+  "Лесная куница":1,"Лесной бизон":9,"Лесной карибу":6,"Рыжая лисица":2,"Лось":8,"Малый куду":4,"Манитобский вапити":7,
+  "Медведь гризли":8,"Мексиканская рысь":2,"Нильгау":6,"Ожереловый фазан":1,"Олень Рузвельта":7,"Орикс":6,"Оцелот":2,
+  "Очковый медведь":6,"Ошейниковый пекари":3,"Тарука":3,"Пиренейский волк":6,"Пиренейский муфлон":4,"Полосатый шакал":2,
+  "Полулапчатый гусь":1,"Пума":5,"Пустынный толсторог":5,"Пятнистый олень":4,"Тапир":6,"Рондийский горный козел":4,"Рыжая рысь":2,
+  "Рысь обыкновенная":3,"Рябчик":1,"Свиной олень":3,"Свиязь":1,"Северный красный мунтжак":2,"Серая лиса":2,"Серая утка":1,"Серна":3,
+  "Серый волк":6,"Серый гусь":1,"Сибирская кабарга":2,"Снежная коза":4,"Барс":4,"Спрингбок":3,"Степной бизон":9,"Тибетская лиса":2,
+  "Толсторог":5,"Тундровый гуменник":1,"Тундряная куропатка":1,"Флоридский кролик":1,"Хохлатая чернеть":1,"Тетерев-косач":1,
+  "Чернохвостый олень":5,"Черный кайман":7,"Черный медведь":7,"Чирок-свистунок":1,"Шилохвость":1,"Шотландская куропатка":1,
+  "Юго-восточный горный козел":4,"Ягуар":6,"Дикий як":9,"Шотландская куропатка":1
+};
+
+// Другие названия того же зверя (как в игре / справочниках) → название в таблице
+const ALIASES = {
+  "Гарна":"Европейская гарна","Лисица":"Рыжая лисица","Карибу Гранта":"Карибу","Горный северный олень":"Северный олень",
+  "Голубой тетерев":"Дымчатый тетерев","Гризон":"Большой гризон","Перуанский олень":"Тарука","Равнинный тапир":"Тапир",
+  "Снежный барс":"Барс","Гималайский тар":"Тар","Черная куропатка":"Тетерев-косач","Як":"Дикий як",
+  "Толсторог Скалистых гор":"Толсторог","Равнинный бизон":"Степной бизон","Замбар":"Индийский замбар","Енот":"Енот-полоскун",
+  "Олень Пэра-Давида":"Олень Пэра Давида","Анколе-ватусси":"Ватуси","Сабельный орикс":"Саблерогий орикс"
 };
 
 const SPECIES = {};
@@ -249,6 +303,7 @@ let SYNC = "загрузка…";
 
 const norm = s => String(s).toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
 const INDEX = {}; for (const n of NAMES) INDEX[norm(n)] = n;
+for (const [alias, n] of Object.entries(ALIASES)) if (SPECIES[n]) INDEX[norm(alias)] = n;
 
 async function loadDb(){
   const get = path => fetch(`${DB.url}/rest/v1/${path}`, { headers: { apikey: DB.key } })
@@ -288,7 +343,10 @@ async function loadDb(){
     DATA = merged;
     SYNC = `обновлено в ${new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}`;
   } catch {
-    SYNC = "нет связи с базой — показаны данные старой таблицы";
+    SYNC = "нет связи с базой — показаны данные старой таблицы и пример трофея";
+    // Пример, чтобы было видно, как выглядит трофей с цифрами (только когда база недоступна)
+    DATA = { ...OLD_DATA, "Канадская казарка": { ...OLD_DATA["Канадская казарка"],
+      A: { st: "gold", score: 8.35, mass: 8.2, shot: 41, track: 120, demo: true } } };
   }
   render();
 }
@@ -306,13 +364,12 @@ function cell(t, who, lead, name){
   if (!t) return `<div class="p">${lbl}<span class="empty">—</span></div>`;
   const [sid, scls, sname] = ST[t.st] || ST.gold;
   const has = k => t[k] != null;
-  const sex = t.sex === "f" ? icon("i-female","c-mute","Самка") : t.sex === "m" ? icon("i-male","c-mute","Самец") : "";
   const thr = DIA_FROM[name];
   const need = thr && has("score") && t.st === "gold" && t.score < thr ? `<div class="need">до бриллианта ${num(thr - t.score, 2)}</div>` : "";
-  return `<div class="p st-${t.st}${lead?" lead":""}">${lbl}
-    <div class="l">${icon(sid,"med "+scls,sname)}${sex}${lead?`<span class="rec">рекорд</span>`:""}</div>
-    <div class="l">${v("i-score","Счёт",has("score")?num(t.score,2):"—")}${v("i-mass","Масса",has("mass")?num(t.mass)+" кг":"—")}</div>
-    <div class="l">${v("i-shot","Дистанция выстрела",has("shot")?dist(t.shot):"—")}${v("i-track","Дистанция выслеживания",has("track")?dist(t.track):"—")}</div>${need}${t.img?`<a class="shot" href="${esc(t.img)}" target="_blank" rel="noopener">скриншот</a>`:""}</div>`;
+  const edge = t.st === "dia" ? icon("i-dmd","gem dia") : t.st === "great" ? icon("i-gocrown","gem great") : "";
+  return `<div class="p st-${t.st}${lead?" lead":""}">${edge}${lbl}${lead?`<span class="rec">рекорд</span>`:""}
+    <div class="head1">${icon(sid,"med "+scls,sname)}<span class="v sc" title="Счёт">${icon("i-score","","Счёт")}${has("score")?num(t.score,2):"—"}</span></div>
+    <div class="facts">${v("i-mass","Масса",has("mass")?num(t.mass)+" кг":"—")}${v("i-shot","Дистанция выстрела",has("shot")?dist(t.shot):"—")}${v("i-track","Дистанция выслеживания",has("track")?dist(t.track):"—")}</div>${need}${t.img?`<a class="shot" href="${esc(t.img)}" target="_blank" rel="noopener">скриншот</a>`:""}${t.demo?`<span class="need">пример, не настоящий трофей</span>`:""}</div>`;
 }
 
 const $ = id => document.getElementById(id);
@@ -324,12 +381,14 @@ function render(){
   const q = $("q").value.trim().toLowerCase(), r = sel.value;
   const rows = NAMES.filter(n => (!q || n.toLowerCase().includes(q)) && (!r || SPECIES[n].includes(r))
     && (!fA || !DATA[n]?.A) && (!fD || !DATA[n]?.D));
+  if ($("sort").value === "class")
+    rows.sort((a, b) => (CLASS[a] ?? 99) - (CLASS[b] ?? 99) || a.localeCompare(b, "ru"));
   const head = `<div class="row head"><div>Животное</div><div>Заповедники</div><div class="thr" title="С какого счёта начинается бриллиант">${icon("i-gem","c-dia","Бриллиант от")}</div><div>${esc(PLAYERS.A)}</div><div>${esc(PLAYERS.D)}</div></div>`;
   const body = rows.map(n => {
     const d = DATA[n] || {}, a = d.A, b = d.D;
     const leadA = better(a, b), leadD = better(b, a);
     const thr = DIA_FROM[n] ? num(DIA_FROM[n], 2) : "";
-    return `<div class="row"><div class="name">${esc(n)}</div><div class="res">${SPECIES[n].map(k=>esc(R[k] ?? k)).join(", ")}</div>
+    return `<div class="row"><div class="name">${esc(n)}${CLASS[n] ? `<span class="cls" title="Класс">кл. ${CLASS[n]}</span>` : ""}</div><div class="res">${SPECIES[n].map(k=>esc(R[k] ?? k)).join(", ")}</div>
       <div class="thr"><span class="v" title="Бриллиант от">${icon("i-gem","c-dia","Бриллиант от")}<span class="ot">от </span>${thr || "—"}</span></div>${cell(a,PLAYERS.A,leadA,n)}${cell(b,PLAYERS.D,leadD,n)}</div>`;
   }).join("");
   $("grid").innerHTML = head + (body || `<div class="none">Ничего не найдено</div>`);
@@ -345,12 +404,32 @@ toggle($("fA"), on => fA = on);
 toggle($("fD"), on => fD = on);
 $("q").addEventListener("input", render);
 sel.addEventListener("change", render);
+$("sort").addEventListener("change", render);
 $("fA").textContent = `Нет золота у ${PLAYERS.A}`;
 $("fD").textContent = `Нет золота у ${PLAYERS.D}`;
 render();
 loadDb();
-setInterval(loadDb, 60000);                       // обновление раз в минуту
+setInterval(loadDb, 20000);                       // запасной вариант: обновление раз в 20 секунд
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadDb(); });
+window.addEventListener("focus", loadDb);
+
+// Мгновенное обновление: база сама сообщает о новом трофее (Supabase Realtime)
+function listenRealtime(){
+  let ws, beat, ref = 0;
+  try { ws = new WebSocket(`${DB.url.replace("https", "wss")}/realtime/v1/websocket?apikey=${DB.key}&vsn=1.0.0`); }
+  catch { return; }
+  const send = (topic, event, payload = {}) => ws.send(JSON.stringify({ topic, event, payload, ref: String(++ref) }));
+  ws.onopen = () => {
+    send("realtime:trophies", "phx_join", { config: { postgres_changes: [{ event: "*", schema: "public", table: "trophies" }] } });
+    beat = setInterval(() => send("phoenix", "heartbeat"), 25000);
+  };
+  let timer;
+  ws.onmessage = e => {
+    try { if (JSON.parse(e.data).event === "postgres_changes") { clearTimeout(timer); timer = setTimeout(loadDb, 500); } } catch {}
+  };
+  ws.onclose = () => { clearInterval(beat); setTimeout(listenRealtime, 10000); }; // переподключение
+}
+listenRealtime();
 }
 </script>
 </body>
